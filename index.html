@@ -1,0 +1,699 @@
+<!doctype html>
+<!-- ไฟล์นี้สร้างอัตโนมัติจาก index.html + app.css + core.js + app.js ด้วย scripts/build.js (เวอร์ชัน 0.1.0) อย่าแก้ตรงนี้ แก้ที่ต้นทางแล้วรัน npm run build -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a66c2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ค่าขนม">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>สมุดค่าขนมนักเรียน</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#6c6c70;--line:#e3e3e8;--blue:#0a66c2;--ok:#1a7f37;--warn:#b45309;--warnbg:#fff4e0;--bad:#c62828;--badbg:#fdeaea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Sarabun","Noto Sans Thai",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
+.top-in{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.ver{font-size:12px;opacity:.8}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:8px 2px 6px;font:inherit;font-size:12px;color:var(--mute);min-height:56px}
+.tabs button span{display:block;font-size:22px;line-height:1.1}
+.tabs button.on{color:var(--blue);font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card.ok{color:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.grid .card{margin:0}.wide{grid-column:1/-1}
+.big .k{color:var(--mute);font-size:13px}.big .v{font-size:26px;font-weight:700;margin-top:2px}
+.sub,small{color:var(--mute);font-size:13px;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:17px;margin:4px 2px 10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;font:inherit;min-height:48px;padding:0 16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.bad{color:var(--bad);border-color:#f0c4c4}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px;margin-left:8px}
+.btn:disabled{opacity:.45}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.btns .btn{min-height:70px;font-weight:600;line-height:1.25}
+.btns .btn span{display:block;font-size:24px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px;color:var(--ok)}
+.bar-warn{background:var(--warnbg);color:var(--warn)}
+.bar-bad{background:var(--badbg);color:var(--bad)}
+ul{list-style:none;margin:0;padding:0}
+.card ul li+li,.list li+li{border-top:1px solid var(--line)}
+.list{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:12px 14px;min-height:56px}
+.grow{flex:1;min-width:0}.grow b{display:block}
+.amt{font-weight:600;white-space:nowrap}
+.chip{font-size:12px;border-radius:8px;padding:2px 8px;white-space:nowrap;background:#e8f0fb;color:var(--blue)}
+.c-withdraw{background:#fdf0dc;color:var(--warn)}.c-payout{background:#e6f4ea;color:var(--ok)}
+.badge{font-size:12px;border-radius:8px;padding:1px 7px;background:#eee;color:var(--mute)}
+.warn{padding:8px 0;font-size:14px;color:var(--warn)}
+.warn button{all:unset;cursor:pointer;display:block;width:100%}
+.warn b{color:var(--ink)}
+label.f{display:block;margin:10px 0}
+label.f>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:46px;border:1px solid #c7c7cc;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:16px}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none}
+.chk{display:flex;align-items:center;gap:10px}
+.dlg-in{padding:16px;max-height:86vh;overflow:auto}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dlg-in h3{margin:0 0 6px;font-size:18px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.acts .btn{flex:1}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
+.hint{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px;min-height:20px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.wk.done{color:var(--mute)}
+.wk .amt-in{width:110px;text-align:right}
+.tw{overflow-x:auto;background:var(--card);border-radius:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{background:#fafafc;color:var(--mute);font-weight:600;position:sticky;top:0}
+td:first-child,th:first-child,td.l,th.l{text-align:left}
+tfoot td{font-weight:700;background:#fafafc}
+.seg{display:flex;gap:8px;margin-bottom:12px}.seg .btn{flex:1;min-height:42px}.seg .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.neg{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1e;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
+.toast.on{opacity:1}
+.pre td,.pre th{font-size:13px}.pre .e{color:var(--bad)}.pre .n{color:var(--warn)}
+.help p{margin:6px 0}.help b{color:var(--blue)}
+@media print{.top,.tabs,.toast,.noprint,.seg{display:none!important}body{background:#fff}.tw{box-shadow:none;overflow:visible}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in"><b>💰 สมุดค่าขนมนักเรียน</b><span id="ver" class="ver"></span></div>
+</header>
+
+<main id="app"></main>
+<nav id="tabs" class="tabs" role="tablist"></nav>
+
+<dialog id="dlg"></dialog>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+// core.js — ตรรกะล้วนของสมุดค่าขนมนักเรียน (ไม่แตะหน้าจอ) ใช้ได้ทั้งเบราว์เซอร์ (window.POCKET) และ Node (เทสต์)
+// เงินเก็บเป็น "สตางค์" จำนวนเต็มเสมอ (ไม่ใช้ทศนิยมลอยตัว) ไม่ปัดเศษ
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.POCKET = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  const APP_VERSION = '0.1.0';
+  const SCHEMA = 1;
+  const STATUS = { board: 'ประจำ', day: 'ไป-กลับ' };
+  const KINDS = { deposit: 'deposits', withdraw: 'withdrawals', payout: 'payouts' };
+  const KIND_ORDER = { deposit: 0, withdraw: 1, payout: 2 };
+  const TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+  // ---------- เงิน ----------
+  function parseMoney(v) {
+    const s = String(v == null ? '' : v).replace(/[,\s฿]/g, '');
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+    const parts = s.split('.');
+    const n = Number(parts[0]) * 100 + Number(((parts[1] || '') + '00').slice(0, 2));
+    return Number.isSafeInteger(n) ? n : null;
+  }
+  function fmtMoney(n) {
+    const neg = n < 0, a = Math.abs(n);
+    const int = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + int + '.' + String(a % 100).padStart(2, '0');
+  }
+  function moneyInput(n) { // ค่าในช่องกรอก ไม่มีจุลภาค
+    const a = Math.abs(n), f = a % 100;
+    return (n < 0 ? '-' : '') + Math.floor(a / 100) + (f ? '.' + String(f).padStart(2, '0') : '');
+  }
+
+  // ---------- วันที่ ----------
+  function isDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const p = s.split('-').map(Number), t = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return t.getUTCFullYear() === p[0] && t.getUTCMonth() === p[1] - 1 && t.getUTCDate() === p[2];
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function todayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function thDate(s) { if (!isDate(s)) return String(s || ''); const p = s.split('-').map(Number); return p[2] + ' ' + TH_MONTH[p[1] - 1] + ' ' + String((p[0] + 543) % 100).padStart(2, '0'); }
+  function thDateTime(iso) { const d = new Date(iso); if (isNaN(d)) return ''; return thDate(todayStr(d)) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function monthLabel(ym) { const p = ym.split('-').map(Number); return TH_MONTH[p[1] - 1] + ' ' + (p[0] + 543); }
+  const thDigits = (s) => String(s == null ? '' : s).replace(/[๐-๙]/g, (c) => String(c.charCodeAt(0) - 0x0e50));
+
+  // ---------- ข้อมูล ----------
+  function defaultState() {
+    return { version: SCHEMA, updatedAt: null, seq: 0, settings: { weekly: 0, yearLabel: '', lastClosedAt: null }, students: [], deposits: [], withdrawals: [], payouts: [] };
+  }
+  const idNum = (id) => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
+  function nextId(state, prefix) { state.seq = (state.seq || 0) + 1; return prefix + state.seq; }
+
+  function checkState(s) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return 'ไฟล์นี้ไม่ใช่ข้อมูลสมุดค่าขนม';
+    if (!Number.isInteger(s.version)) return 'ไม่พบเลขเวอร์ชันข้อมูลในไฟล์';
+    if (s.version > SCHEMA) return 'ไฟล์นี้ใหม่กว่าแอป กรุณาอัปเดตแอปก่อน';
+    if (s.version < 1) return 'เวอร์ชันข้อมูลไม่ถูกต้อง';
+    for (const k of ['students', 'deposits', 'withdrawals', 'payouts']) if (!Array.isArray(s[k])) return 'ไฟล์เสียหาย: ไม่มีรายการ ' + k;
+    for (let i = 0; i < s.students.length; i++) {
+      const x = s.students[i];
+      if (!x || typeof x.no !== 'string' || !x.no || typeof x.fullName !== 'string' || typeof x.nick !== 'string' || typeof x.account !== 'string' || !STATUS[x.status]) return 'ไฟล์เสียหาย: นักเรียนแถวที่ ' + (i + 1) + ' ไม่ถูกต้อง';
+    }
+    for (const kind of Object.keys(KINDS)) {
+      const arr = s[KINDS[kind]];
+      for (let i = 0; i < arr.length; i++) {
+        const t = arr[i];
+        const bad = !t || typeof t.id !== 'string' || !isDate(t.date) || typeof t.no !== 'string' || !Number.isSafeInteger(t.amount) || t.amount <= 0 ||
+          (kind === 'payout' && (!Number.isInteger(t.week) || t.week < 1 || typeof t.signed !== 'boolean'));
+        if (bad) return 'ไฟล์เสียหาย: ' + KINDS[kind] + ' แถวที่ ' + (i + 1) + ' ไม่ถูกต้อง';
+      }
+    }
+    return null;
+  }
+  function normalize(s) { // เรียกหลัง checkState ผ่านแล้วเท่านั้น
+    const d = defaultState(), st = s.settings || {};
+    const out = {
+      version: SCHEMA, updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : null, seq: 0,
+      settings: { weekly: Number.isSafeInteger(st.weekly) && st.weekly >= 0 ? st.weekly : d.settings.weekly, yearLabel: typeof st.yearLabel === 'string' ? st.yearLabel : '', lastClosedAt: typeof st.lastClosedAt === 'string' ? st.lastClosedAt : null },
+      students: s.students.map((x) => ({ no: x.no, fullName: x.fullName, nick: x.nick, account: x.account, status: x.status })),
+      deposits: s.deposits.map((t) => ({ id: t.id, date: t.date, no: t.no, amount: t.amount, note: String(t.note || '') })),
+      withdrawals: s.withdrawals.map((t) => ({ id: t.id, date: t.date, no: t.no, amount: t.amount, page: String(t.page || ''), note: String(t.note || '') })),
+      payouts: s.payouts.map((t) => ({ id: t.id, date: t.date, no: t.no, amount: t.amount, week: t.week, signed: t.signed, note: String(t.note || '') }))
+    };
+    let mx = Number.isInteger(s.seq) ? s.seq : 0;
+    for (const k of Object.keys(KINDS)) out[KINDS[k]].forEach((t) => { mx = Math.max(mx, idNum(t.id)); });
+    out.seq = mx;
+    return out;
+  }
+
+  function sortStudents(list) {
+    return list.slice().sort((a, b) => {
+      const x = Number(a.no), y = Number(b.no);
+      if (!isNaN(x) && !isNaN(y) && x !== y) return x - y;
+      return a.no < b.no ? -1 : a.no > b.no ? 1 : 0;
+    });
+  }
+
+  // ---------- ยอดเงิน ----------
+  // ในบัญชี = รับโอน − ถอน · เงินสดที่ครูถือ = ถอน − จ่ายค่าขนม · รวม = สองกองรวมกัน (ผู้ใช้ยืนยันสูตรแล้ว)
+  function balances(state) {
+    const m = {};
+    state.students.forEach((s) => { m[s.no] = { no: s.no, received: 0, withdrawn: 0, paid: 0, payCount: 0 }; });
+    state.deposits.forEach((t) => { if (m[t.no]) m[t.no].received += t.amount; });
+    state.withdrawals.forEach((t) => { if (m[t.no]) m[t.no].withdrawn += t.amount; });
+    state.payouts.forEach((t) => { if (m[t.no]) { m[t.no].paid += t.amount; m[t.no].payCount++; } });
+    Object.keys(m).forEach((k) => { const r = m[k]; r.bank = r.received - r.withdrawn; r.cash = r.withdrawn - r.paid; r.total = r.bank + r.cash; });
+    return m;
+  }
+  function totals(state) {
+    const b = balances(state), t = { count: state.students.length, board: 0, day: 0, received: 0, withdrawn: 0, paid: 0, payCount: 0, bank: 0, cash: 0, total: 0 };
+    state.students.forEach((s) => { t[s.status]++; });
+    Object.keys(b).forEach((k) => { ['received', 'withdrawn', 'paid', 'payCount', 'bank', 'cash', 'total'].forEach((f) => { t[f] += b[k][f]; }); });
+    return t;
+  }
+  // รายเดือน: ยอดสุทธิ = รับโอน − จ่ายค่าขนม (ข้อสมมติ: การถอนย้ายเงินจากบัญชีมาเป็นเงินสด ไม่ทำให้ยอดรวมเปลี่ยน)
+  function monthly(state) {
+    const m = {};
+    const at = (d) => (m[d.slice(0, 7)] = m[d.slice(0, 7)] || { ym: d.slice(0, 7), received: 0, withdrawn: 0, paid: 0, payCount: 0, net: 0 });
+    state.deposits.forEach((t) => { at(t.date).received += t.amount; });
+    state.withdrawals.forEach((t) => { at(t.date).withdrawn += t.amount; });
+    state.payouts.forEach((t) => { const r = at(t.date); r.paid += t.amount; r.payCount++; });
+    return Object.keys(m).sort().map((k) => { m[k].net = m[k].received - m[k].paid; return m[k]; });
+  }
+  function events(state) {
+    const ev = [];
+    Object.keys(KINDS).forEach((kind) => state[KINDS[kind]].forEach((t) => ev.push(Object.assign({ kind: kind }, t))));
+    ev.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || idNum(a.id) - idNum(b.id)));
+    return ev;
+  }
+  function ledger(state, no) { // สมุดรายคน: ยอดสะสมหลังแต่ละรายการ
+    let bank = 0, cash = 0;
+    return events(state).filter((e) => e.no === no).map((e) => {
+      if (e.kind === 'deposit') bank += e.amount; else if (e.kind === 'withdraw') { bank -= e.amount; cash += e.amount; } else cash -= e.amount;
+      return Object.assign({}, e, { bank: bank, cash: cash });
+    });
+  }
+
+  // ---------- สัปดาห์ ----------
+  function weekPlan(state, week) {
+    return sortStudents(state.students).map((s) => {
+      const ps = state.payouts.filter((p) => p.no === s.no && p.week === week);
+      return { student: s, paid: ps.length ? ps.reduce((a, p) => a + p.amount, 0) : null };
+    });
+  }
+  function suggestWeek(state) { // สัปดาห์ล่าสุดที่จ่าย ถ้าจ่ายครบทุกคนแล้วเสนอสัปดาห์ถัดไป
+    if (!state.payouts.length) return 1;
+    const w = Math.max.apply(null, state.payouts.map((p) => p.week));
+    const plan = weekPlan(state, w);
+    return plan.length && plan.every((r) => r.paid != null) ? w + 1 : w;
+  }
+
+  // ---------- ตัวตรวจ (เตือนอย่างเดียว ไม่บล็อกการบันทึก) ----------
+  function label(s) { return s.no + ' ' + (s.nick || s.fullName); }
+  function validate(state, today) {
+    const issues = [], by = {}, seenAcc = {};
+    sortStudents(state.students).forEach((s) => {
+      if (by[s.no]) issues.push({ rule: 'N', date: '', no: s.no, msg: 'เลขที่ ' + s.no + ' ซ้ำกัน' });
+      by[s.no] = s;
+      if (s.account) { if (seenAcc[s.account]) issues.push({ rule: 'A', date: '', no: s.no, msg: label(s) + ' เลขบัญชีซ้ำกับ ' + label(seenAcc[s.account]) }); else seenAcc[s.account] = s; }
+    });
+    const run = {};
+    events(state).forEach((e) => {
+      const s = by[e.no], base = { date: e.date, no: e.no, kind: e.kind, id: e.id };
+      if (!s) { issues.push(Object.assign({ rule: 'U', msg: 'ไม่พบนักเรียนเลขที่ ' + e.no }, base)); return; }
+      const r = (run[e.no] = run[e.no] || { bank: 0, cash: 0 });
+      if (today && e.date > today) issues.push(Object.assign({ rule: 'F', msg: label(s) + ' รายการลงวันที่ล่วงหน้า' }, base));
+      if (e.kind === 'deposit') r.bank += e.amount;
+      else if (e.kind === 'withdraw') {
+        r.bank -= e.amount; r.cash += e.amount;
+        if (r.bank < 0) issues.push(Object.assign({ rule: 'W', msg: label(s) + ' ถอนเกินยอดในบัญชี (ขาด ' + fmtMoney(-r.bank) + ')' }, base));
+      } else {
+        r.cash -= e.amount;
+        if (r.cash < 0) issues.push(Object.assign({ rule: 'P', msg: label(s) + ' จ่ายเกินเงินสดที่ครูถือ (ขาด ' + fmtMoney(-r.cash) + ')' }, base));
+        if (!e.signed) issues.push(Object.assign({ rule: 'S', msg: label(s) + ' สัปดาห์ ' + e.week + ' ยังไม่ได้ลงชื่อรับเงิน' }, base));
+      }
+    });
+    return issues;
+  }
+
+  // ---------- รายชื่อนักเรียน ----------
+  function parseRoster(text, existing) {
+    const rows = [], seenNo = {}, seenAcc = {};
+    (existing || []).forEach((s) => { seenNo[s.no] = true; if (s.account) seenAcc[s.account] = true; });
+    String(text || '').split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      const c = (line.indexOf('\t') >= 0 ? line.split('\t') : line.split(',')).map((x) => x.trim());
+      if (c[0] === 'เลขที่') return; // แถวหัวตาราง
+      const r = { line: i + 1, no: thDigits(c[0]), fullName: c[1] || '', nick: c[2] || '', account: thDigits(c[3]), status: 'board', error: null, note: null };
+      const st = c[4] || '';
+      if (!st) r.note = 'ไม่ระบุสถานะ ใช้ "ประจำ"';
+      else if (st.indexOf('ประจำ') >= 0) r.status = 'board';
+      else if (st.indexOf('ไป') >= 0 || st.indexOf('กลับ') >= 0) r.status = 'day';
+      else r.error = 'สถานะไม่รู้จัก "' + st + '"';
+      if (!r.error && !r.no) r.error = 'ไม่มีเลขที่';
+      else if (!r.error && !r.fullName && !r.nick) r.error = 'ไม่มีชื่อ';
+      else if (!r.error && seenNo[r.no]) r.error = 'เลขที่ ' + r.no + ' ซ้ำ';
+      else if (!r.error && r.account && seenAcc[r.account]) r.error = 'เลขบัญชีซ้ำ';
+      if (!r.error) { seenNo[r.no] = true; if (r.account) seenAcc[r.account] = true; }
+      rows.push(r);
+    });
+    return rows;
+  }
+  function applyRoster(state, rows) {
+    let n = 0;
+    rows.forEach((r) => { if (!r.error) { state.students.push({ no: r.no, fullName: r.fullName, nick: r.nick, account: r.account, status: r.status }); n++; } });
+    state.students = sortStudents(state.students);
+    return n;
+  }
+  function renumber(state, oldNo, newNo) { // เปลี่ยนเลขที่ แล้วย้ายรายการเงินตามไปด้วย
+    state.students.forEach((s) => { if (s.no === oldNo) s.no = newNo; });
+    Object.keys(KINDS).forEach((k) => state[KINDS[k]].forEach((t) => { if (t.no === oldNo) t.no = newNo; }));
+    state.students = sortStudents(state.students);
+  }
+
+  // ---------- ปิดปี / สำรอง ----------
+  function closeYear(state, nowIso) { // ล้างนักเรียนและรายการเงิน ยอดทุกคนเป็นศูนย์ คงค่าตั้ง
+    const n = defaultState();
+    n.settings = { weekly: state.settings.weekly, yearLabel: state.settings.yearLabel, lastClosedAt: nowIso };
+    n.updatedAt = nowIso;
+    return n;
+  }
+  function exportObject(state, nowIso) { return Object.assign({}, state, { exportedAt: nowIso, appVersion: APP_VERSION }); }
+  function parseBackup(text) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { return { ok: false, error: 'อ่านไฟล์ไม่ได้ (ไม่ใช่ JSON)' }; }
+    const exportedAt = o && typeof o.exportedAt === 'string' ? o.exportedAt : null;
+    if (o && typeof o === 'object') { delete o.exportedAt; delete o.appVersion; }
+    const err = checkState(o);
+    if (err) return { ok: false, error: err };
+    return { ok: true, state: normalize(o), exportedAt: exportedAt };
+  }
+  function summary(state) { return { students: state.students.length, tx: state.deposits.length + state.withdrawals.length + state.payouts.length, updatedAt: state.updatedAt }; }
+  function hashState(state) { // ใช้ดูว่ามีการเปลี่ยนแปลงหลังสำรองล่าสุดหรือไม่ (ไม่รวม updatedAt)
+    const j = JSON.stringify(Object.assign({}, state, { updatedAt: null }));
+    let h = 5381; for (let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
+  function backupName(d) { d = d || new Date(); return 'sod-pocket-backup-' + todayStr(d) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json'; }
+
+  return { APP_VERSION, SCHEMA, STATUS, KINDS, TH_MONTH, parseMoney, fmtMoney, moneyInput, isDate, todayStr, thDate, thDateTime, monthLabel, defaultState, nextId, checkState, normalize, sortStudents, balances, totals, monthly, events, ledger, weekPlan, suggestWeek, label, validate, parseRoster, applyRoster, renumber, closeYear, exportObject, parseBackup, summary, hashState, backupName };
+});
+</script>
+<script>
+'use strict';
+// app.js — หน้าจอสมุดค่าขนมนักเรียน ข้อมูลอยู่ใน localStorage ของเครื่องนี้เท่านั้น ไม่เรียกเครือข่ายเลย
+(function () {
+  const P = window.POCKET;
+  const KEY = 'pocket-v1', KEY_META = 'pocket-v1-meta', KEY_PREV = 'pocket-v1-prev';
+  const KIND_TH = { deposit: 'รับโอน', withdraw: 'ถอน', payout: 'จ่ายค่าขนม' };
+  const KIND_TITLE = { deposit: 'รับโอนจากผู้ปกครอง', withdraw: 'ถอนเงินจากบัญชี', payout: 'จ่ายค่าขนม' };
+  const TABS = [['home', '🏠', 'หน้าแรก'], ['record', '✍️', 'บันทึก'], ['students', '👦', 'นักเรียน'], ['summary', '📊', 'สรุป'], ['settings', '⚙️', 'ตั้งค่า']];
+  const view = { tab: 'home', sum: 'student', allIssues: false, tx: null, studentNo: null, rosterText: '', rosterRows: null, closeBackedUp: false, imp: null, weekly: null };
+  let storeOk = true;
+
+  const $ = (id) => document.getElementById(id);
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = P.fmtMoney;
+
+  // ---------- เก็บข้อมูล ----------
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw), err = P.checkState(s);
+        if (!err) return P.normalize(s);
+        try { localStorage.setItem(KEY + '-corrupt', raw); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { storeOk = false; }
+    return P.defaultState();
+  }
+  function loadMeta() { try { return JSON.parse(localStorage.getItem(KEY_META)) || {}; } catch (e) { return {}; } }
+  let state = load(), meta = loadMeta();
+  function save() {
+    state.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); storeOk = true; } catch (e) { storeOk = false; toast('⚠ บันทึกลงเครื่องไม่ได้ (พื้นที่เต็มหรือเปิดโหมดส่วนตัว) กรุณาสำรองข้อมูลทันที'); }
+  }
+  function saveMeta() { try { localStorage.setItem(KEY_META, JSON.stringify(meta)); } catch (e) { /* ignore */ } }
+  function keepPrev() { try { localStorage.setItem(KEY_PREV, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+  function mutate(fn) { fn(); save(); render(); }
+  const sBy = (no) => state.students.find((s) => s.no === no);
+
+  // ---------- ตัวช่วยหน้าจอ ----------
+  let toastT;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+  function openDlg(html) { const d = $('dlg'); d.innerHTML = '<div class="dlg-in">' + html + '</div>'; if (!d.open) d.showModal(); }
+  function closeDlg() { const d = $('dlg'); if (d.open) d.close(); d.innerHTML = ''; }
+  function err(msg) { const e = $('dlg-err'); if (e) e.textContent = msg; return false; }
+  const nameOf = (s) => s ? (s.nick || s.fullName) : '';
+  const studentOptions = (sel) => '<option value="">— เลือกนักเรียน —</option>' + P.sortStudents(state.students).map((s) => '<option value="' + h(s.no) + '"' + (s.no === sel ? ' selected' : '') + '>' + h(s.no + ' · ' + nameOf(s)) + '</option>').join('');
+  function hintHtml(no) {
+    const s = sBy(no); if (!s) return '';
+    const b = P.balances(state)[no];
+    return 'ในบัญชี <b>' + money(b.bank) + '</b> · เงินสดที่ครูถือ <b>' + money(b.cash) + '</b>';
+  }
+
+  // ---------- หน้าจอหลัก ----------
+  function render() {
+    $('ver').textContent = 'v' + P.APP_VERSION;
+    const v = { home: vHome, record: vRecord, students: vStudents, summary: vSummary, settings: vSettings }[view.tab];
+    $('app').innerHTML = v();
+    $('tabs').innerHTML = TABS.map((t) => '<button role="tab" class="' + (view.tab === t[0] ? 'on' : '') + '" data-action="tab" data-tab="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>').join('');
+  }
+  function storeBanner() { return storeOk ? '' : '<div class="bar bar-bad">⚠ บันทึกลงเครื่องไม่ได้ กรุณาสำรองข้อมูล</div>'; }
+  function backupBar() {
+    const dirty = state.students.length && P.hashState(state) !== meta.lastBackupHash;
+    const last = meta.lastBackupAt ? 'สำรองล่าสุด ' + P.thDateTime(meta.lastBackupAt) : 'ยังไม่เคยสำรอง';
+    return '<div class="bar ' + (dirty ? 'bar-warn' : '') + '"><span>' + (dirty ? '⚠ ยังไม่ได้สำรองข้อมูล · ' : '✓ ') + h(last) + '</span><button class="btn sm" data-action="backup">สำรอง</button></div>';
+  }
+  function emptyCard() {
+    return storeBanner() + '<div class="card"><h2>ยังไม่มีรายชื่อนักเรียน</h2><p class="sub">เริ่มโดยวางรายชื่อจากตารางเดิม หรือนำเข้าไฟล์สำรอง</p><div class="acts"><button class="btn pri" data-action="roster">วางรายชื่อ</button><button class="btn" data-action="pickFile">นำเข้าไฟล์สำรอง</button></div></div>';
+  }
+  function issuesCard(iss) {
+    if (!iss.length) return '<section class="card ok">✓ ไม่มีรายการที่ต้องตรวจ</section>';
+    const shown = view.allIssues ? iss : iss.slice(0, 6);
+    return '<section class="card"><h2>⚠ รายการที่ต้องตรวจ (' + iss.length + ')</h2><ul>' + shown.map((i) => '<li class="warn"><button data-action="' + (i.id ? 'editTx' : 'student') + '" data-kind="' + h(i.kind || '') + '" data-id="' + h(i.id || '') + '" data-no="' + h(i.no) + '">' + (i.date ? '<b>' + P.thDate(i.date) + '</b> ' : '') + h(i.msg) + '</button></li>').join('') + '</ul>' +
+      (iss.length > 6 ? '<button class="btn sm" data-action="toggleIssues">' + (view.allIssues ? 'แสดงน้อยลง' : 'แสดงทั้งหมด') + '</button>' : '') + '<p class="sub">เป็นการเตือนเท่านั้น ไม่ได้ห้ามบันทึก</p></section>';
+  }
+  function vHome() {
+    if (!state.students.length) return emptyCard();
+    const t = P.totals(state), iss = P.validate(state, P.todayStr());
+    const wk = P.suggestWeek(state), plan = P.weekPlan(state, wk), paid = plan.filter((r) => r.paid != null).length;
+    return storeBanner() + backupBar() +
+      '<section class="grid"><div class="card big"><div class="k">ในบัญชีธนาคาร</div><div class="v">' + money(t.bank) + '</div></div>' +
+      '<div class="card big"><div class="k">เงินสดที่ครูถือ</div><div class="v">' + money(t.cash) + '</div></div>' +
+      '<div class="card big wide"><div class="k">ยอดรวมคงเหลือทั้งห้อง</div><div class="v">' + money(t.total) + '</div><div class="sub">นักเรียน ' + t.count + ' คน (ประจำ ' + t.board + ' · ไป-กลับ ' + t.day + ')</div></div></section>' +
+      '<section class="card"><div class="row"><div><b>สัปดาห์ที่ ' + wk + '</b><div class="sub">จ่ายแล้ว ' + paid + '/' + plan.length + ' คน</div></div><button class="btn pri" data-action="weekly">จ่ายรายสัปดาห์</button></div></section>' +
+      issuesCard(iss);
+  }
+  function evRow(e) {
+    const s = sBy(e.no), sign = e.kind === 'deposit' ? '+' : e.kind === 'payout' ? '−' : '';
+    const extra = (e.kind === 'payout' ? ' · สัปดาห์ ' + e.week + (e.signed ? '' : ' · ยังไม่ลงชื่อ') : '') + (e.kind === 'withdraw' && e.page ? ' · สมุด ' + e.page : '') + (e.note ? ' · ' + e.note : '');
+    return '<li><button class="li" data-action="editTx" data-kind="' + e.kind + '" data-id="' + h(e.id) + '"><span class="chip c-' + e.kind + '">' + KIND_TH[e.kind] + '</span><span class="grow"><b>' + h(s ? nameOf(s) : 'เลขที่ ' + e.no) + '</b><small>' + P.thDate(e.date) + h(extra) + '</small></span><span class="amt">' + sign + money(e.amount) + '</span></button></li>';
+  }
+  function vRecord() {
+    if (!state.students.length) return emptyCard();
+    const ev = P.events(state).slice().reverse().slice(0, 25);
+    return '<div class="btns"><button class="btn" data-action="newTx" data-kind="deposit"><span>⬇️</span>รับโอน</button><button class="btn" data-action="newTx" data-kind="withdraw"><span>🏧</span>ถอน</button><button class="btn" data-action="newTx" data-kind="payout"><span>🍬</span>จ่ายค่าขนม</button></div>' +
+      '<button class="btn pri" style="width:100%;margin-bottom:12px" data-action="weekly">จ่ายรายสัปดาห์ (ทั้งห้อง)</button>' +
+      '<h2>รายการล่าสุด</h2>' + (ev.length ? '<ul class="list">' + ev.map(evRow).join('') + '</ul><p class="sub">แตะรายการเพื่อแก้ไขหรือลบ</p>' : '<div class="card sub">ยังไม่มีรายการ</div>');
+  }
+  function vStudents() {
+    if (!state.students.length) return emptyCard();
+    const b = P.balances(state);
+    return '<div class="acts noprint" style="margin:0 0 12px"><button class="btn pri" data-action="newStudent">+ เพิ่มนักเรียน</button><button class="btn" data-action="roster">วางรายชื่อ</button></div><ul class="list">' +
+      P.sortStudents(state.students).map((s) => '<li><button class="li" data-action="student" data-no="' + h(s.no) + '"><span class="grow"><b>' + h(s.no + ' · ' + nameOf(s)) + ' <span class="badge">' + P.STATUS[s.status] + '</span></b><small>' + h(s.fullName) + (s.account ? ' · บัญชี ' + h(s.account) : '') + '</small></span><span class="amt">' + money(b[s.no].total) + '</span></button></li>').join('') + '</ul>';
+  }
+  function vSummary() {
+    if (!state.students.length) return emptyCard();
+    const seg = '<div class="seg"><button class="btn ' + (view.sum === 'student' ? 'on' : '') + '" data-action="sum" data-mode="student">รายคน</button><button class="btn ' + (view.sum === 'month' ? 'on' : '') + '" data-action="sum" data-mode="month">รายเดือน</button></div>';
+    const cls = (n) => n < 0 ? ' class="neg"' : '';
+    let body;
+    if (view.sum === 'student') {
+      const b = P.balances(state), t = P.totals(state);
+      body = '<div class="tw"><table><thead><tr><th>เลขที่ / ชื่อ</th><th>รับโอน</th><th>ถอน</th><th>ในบัญชี</th><th>จ่าย</th><th>เงินสดครูถือ</th><th>รวมคงเหลือ</th><th>ครั้งที่เบิก</th></tr></thead><tbody>' +
+        P.sortStudents(state.students).map((s) => { const r = b[s.no]; return '<tr><td class="l">' + h(s.no + ' ' + nameOf(s)) + '</td><td>' + money(r.received) + '</td><td>' + money(r.withdrawn) + '</td><td' + cls(r.bank) + '>' + money(r.bank) + '</td><td>' + money(r.paid) + '</td><td' + cls(r.cash) + '>' + money(r.cash) + '</td><td><b>' + money(r.total) + '</b></td><td>' + r.payCount + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><td class="l">รวม ' + t.count + ' คน</td><td>' + money(t.received) + '</td><td>' + money(t.withdrawn) + '</td><td>' + money(t.bank) + '</td><td>' + money(t.paid) + '</td><td>' + money(t.cash) + '</td><td>' + money(t.total) + '</td><td>' + t.payCount + '</td></tr></tfoot></table></div>';
+    } else {
+      const ms = P.monthly(state);
+      body = ms.length ? '<div class="tw"><table><thead><tr><th>เดือน</th><th>รับโอน</th><th>ถอน</th><th>จ่ายค่าขนม</th><th>ยอดสุทธิ</th><th>ครั้งที่เบิก</th></tr></thead><tbody>' +
+        ms.map((m) => '<tr><td class="l">' + P.monthLabel(m.ym) + '</td><td>' + money(m.received) + '</td><td>' + money(m.withdrawn) + '</td><td>' + money(m.paid) + '</td><td' + cls(m.net) + '>' + money(m.net) + '</td><td>' + m.payCount + '</td></tr>').join('') + '</tbody></table></div><p class="sub">ยอดสุทธิ = รับโอน − จ่ายค่าขนม (การถอนย้ายเงินจากบัญชีมาเป็นเงินสด ไม่ทำให้ยอดรวมเปลี่ยน)</p>' : '<div class="card sub">ยังไม่มีรายการ</div>';
+    }
+    return seg + body + '<button class="btn noprint" style="width:100%" data-action="print">พิมพ์ / บันทึกเป็น PDF</button>';
+  }
+  function vSettings() {
+    const s = P.summary(state), hasPrev = !!localStorage.getItem(KEY_PREV);
+    return storeBanner() + backupBar() +
+      '<section class="card"><h2>ค่าตั้งต้น</h2><label class="f"><span>ค่าขนมรายสัปดาห์ต่อคน (บาท) — ใช้เติมในหน้า "จ่ายรายสัปดาห์" แก้รายคนได้</span><input id="s-weekly" inputmode="decimal" value="' + (state.settings.weekly ? P.moneyInput(state.settings.weekly) : '') + '" placeholder="เช่น 100"></label>' +
+      '<label class="f"><span>ปีการศึกษา (ใช้เป็นหัวรายงาน)</span><input id="s-year" value="' + h(state.settings.yearLabel) + '" placeholder="เช่น 2569"></label><div class="err" id="set-err"></div><button class="btn pri" data-action="saveSettings">บันทึกค่าตั้งต้น</button></section>' +
+      '<section class="card"><h2>สำรองและกู้คืน</h2><p class="sub">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ควรสำรองเป็นไฟล์แล้วเก็บใน iCloud Drive<br>ตอนนี้มี ' + s.students + ' นักเรียน ' + s.tx + ' รายการ</p><div class="acts"><button class="btn pri" data-action="backup">สำรองข้อมูล</button><button class="btn" data-action="pickFile">นำเข้าไฟล์สำรอง</button></div>' +
+      (hasPrev ? '<div class="acts"><button class="btn" data-action="restorePrev">กู้คืนสำเนาก่อนนำเข้า/ปิดปีล่าสุด</button></div>' : '') + '</section>' +
+      '<section class="card"><h2>ปิดปีการศึกษา</h2><p class="sub">สำรองไฟล์ก่อน แล้วล้างรายชื่อและรายการเงินทั้งหมด ยอดทุกคนเป็นศูนย์ เพื่อรับห้องใหม่' + (state.settings.lastClosedAt ? '<br>ปิดปีล่าสุด ' + P.thDateTime(state.settings.lastClosedAt) : '') + '</p><button class="btn bad" data-action="closeYear">ปิดปีการศึกษา…</button></section>' +
+      '<section class="card"><button class="btn" data-action="help">วิธีใช้</button></section>';
+  }
+
+  // ---------- ฟอร์มรายการเงิน ----------
+  function txForm(kind, id) {
+    const t = id ? state[P.KINDS[kind]].find((x) => x.id === id) : null;
+    if (id && !t) return;
+    view.tx = { kind: kind, id: t ? t.id : null };
+    const v = t || { date: P.todayStr(), no: '', note: '', page: '', week: P.suggestWeek(state), signed: true };
+    let extra = '';
+    if (kind === 'withdraw') extra = '<label class="f"><span>หน้า/บรรทัดในสมุดบัญชี</span><input id="f-page" value="' + h(v.page) + '" placeholder="ไม่บังคับ"></label>';
+    if (kind === 'payout') extra = '<label class="f"><span>สัปดาห์ที่</span><input id="f-week" inputmode="numeric" value="' + h(v.week) + '"></label><label class="chk f"><input type="checkbox" id="f-signed"' + (v.signed ? ' checked' : '') + '><span style="margin:0;color:var(--ink);font-size:16px">นักเรียนลงชื่อรับเงินแล้ว</span></label>';
+    openDlg('<h3>' + (t ? 'แก้ไข' : '') + KIND_TITLE[kind] + '</h3>' +
+      '<label class="f"><span>วันที่</span><input type="date" id="f-date" value="' + h(v.date) + '"></label>' +
+      '<label class="f"><span>นักเรียน</span><select id="f-no" data-change="hint">' + studentOptions(v.no) + '</select></label><div class="hint" id="hint">' + hintHtml(v.no) + '</div>' +
+      '<label class="f"><span>จำนวนเงิน (บาท)</span><input id="f-amt" inputmode="decimal" value="' + (t ? P.moneyInput(t.amount) : '') + '" placeholder="0.00"></label>' + extra +
+      '<label class="f"><span>หมายเหตุ</span><input id="f-note" value="' + h(v.note) + '" placeholder="ไม่บังคับ"></label><div class="err" id="dlg-err"></div>' +
+      '<div class="acts"><button class="btn pri" data-action="txSave">บันทึก</button><button class="btn" data-action="closeDlg">ยกเลิก</button>' + (t ? '<button class="btn bad" data-action="txDelete">ลบ</button>' : '') + '</div>');
+  }
+  function txSave() {
+    const kind = view.tx.kind, id = view.tx.id, g = (i) => $(i).value;
+    const date = g('f-date'), no = g('f-no'), amount = P.parseMoney(g('f-amt'));
+    if (!P.isDate(date)) return err('วันที่ไม่ถูกต้อง');
+    if (!sBy(no)) return err('กรุณาเลือกนักเรียน');
+    if (!amount) return err('จำนวนเงินต้องมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
+    const rec = { date: date, no: no, amount: amount, note: g('f-note').trim() };
+    if (kind === 'withdraw') rec.page = g('f-page').trim();
+    if (kind === 'payout') {
+      const w = Number(g('f-week'));
+      if (!Number.isInteger(w) || w < 1) return err('สัปดาห์ที่ต้องเป็นเลขจำนวนเต็มตั้งแต่ 1');
+      rec.week = w; rec.signed = $('f-signed').checked;
+    }
+    let rid = id;
+    mutate(() => {
+      const coll = state[P.KINDS[kind]];
+      if (id) Object.assign(coll.find((x) => x.id === id), rec);
+      else { rid = P.nextId(state, kind[0]); coll.push(Object.assign({ id: rid }, rec)); }
+    });
+    closeDlg();
+    const w = P.validate(state, P.todayStr()).filter((i) => i.id === rid)[0];
+    toast(w ? 'บันทึกแล้ว · ⚠ ' + w.msg : 'บันทึกแล้ว');
+  }
+  function weeklyForm(week, date) {
+    week = week || P.suggestWeek(state); date = date || P.todayStr();
+    const b = P.balances(state), plan = P.weekPlan(state, week), wv = state.settings.weekly ? P.moneyInput(state.settings.weekly) : '';
+    const rows = plan.map((r) => {
+      const s = r.student;
+      if (r.paid != null) return '<li class="wk done"><span>' + h(s.no + ' ' + nameOf(s)) + '</span><span>จ่ายแล้ว ' + money(r.paid) + '</span></li>';
+      return '<li class="wk"><label class="chk"><input type="checkbox" data-pay="' + h(s.no) + '" checked><span>' + h(s.no + ' ' + nameOf(s)) + '<small>เงินสดที่ครูถือ ' + money(b[s.no].cash) + '</small></span></label><input class="amt-in" inputmode="decimal" data-amt="' + h(s.no) + '" value="' + wv + '" placeholder="0.00" aria-label="จำนวนเงิน"></li>';
+    }).join('');
+    openDlg('<h3>จ่ายค่าขนมรายสัปดาห์</h3><div class="row" style="gap:10px"><label class="f" style="flex:1"><span>สัปดาห์ที่</span><input id="f-week" inputmode="numeric" value="' + week + '" data-change="weekChange"></label><label class="f" style="flex:2"><span>วันที่จ่าย</span><input type="date" id="f-date" value="' + h(date) + '" data-change="weekChange"></label></div>' +
+      '<ul>' + rows + '</ul><label class="chk f"><input type="checkbox" id="f-signed" checked><span style="margin:0;color:var(--ink);font-size:16px">นักเรียนลงชื่อรับเงินแล้ว (ทุกคนที่เลือก)</span></label><div class="err" id="dlg-err"></div>' +
+      '<div class="acts"><button class="btn pri" data-action="weeklySave">บันทึกการจ่าย</button><button class="btn" data-action="closeDlg">ยกเลิก</button></div>');
+  }
+  function weeklySave() {
+    const week = Number($('f-week').value), date = $('f-date').value;
+    if (!Number.isInteger(week) || week < 1) return err('สัปดาห์ที่ต้องเป็นเลขจำนวนเต็มตั้งแต่ 1');
+    if (!P.isDate(date)) return err('วันที่ไม่ถูกต้อง');
+    const amts = {}; document.querySelectorAll('#dlg [data-amt]').forEach((i) => { amts[i.dataset.amt] = i.value; });
+    const out = [];
+    for (const c of document.querySelectorAll('#dlg [data-pay]')) {
+      if (!c.checked) continue;
+      const a = P.parseMoney(amts[c.dataset.pay]);
+      if (!a) return err('จำนวนเงินของ ' + P.label(sBy(c.dataset.pay)) + ' ไม่ถูกต้อง');
+      out.push({ no: c.dataset.pay, amount: a });
+    }
+    if (!out.length) return err('ยังไม่ได้เลือกนักเรียน');
+    const signed = $('f-signed').checked;
+    mutate(() => out.forEach((o) => state.payouts.push({ id: P.nextId(state, 'p'), date: date, no: o.no, amount: o.amount, week: week, signed: signed, note: '' })));
+    closeDlg(); toast('บันทึกการจ่าย ' + out.length + ' คนแล้ว');
+  }
+
+  // ---------- นักเรียน ----------
+  function studentForm(no) {
+    const s = no ? sBy(no) : null;
+    view.studentNo = s ? s.no : null;
+    const v = s || { no: '', fullName: '', nick: '', account: '', status: 'board' };
+    openDlg('<h3>' + (s ? 'แก้ไขนักเรียน' : 'เพิ่มนักเรียน') + '</h3><label class="f"><span>เลขที่</span><input id="st-no" value="' + h(v.no) + '"></label><label class="f"><span>ชื่อ-นามสกุล</span><input id="st-full" value="' + h(v.fullName) + '"></label><label class="f"><span>ชื่อเล่น</span><input id="st-nick" value="' + h(v.nick) + '"></label><label class="f"><span>เลขบัญชี (บัญชีจำลองของโรงเรียน)</span><input id="st-acc" inputmode="numeric" value="' + h(v.account) + '"></label>' +
+      '<label class="f"><span>สถานะ</span><select id="st-status"><option value="board"' + (v.status === 'board' ? ' selected' : '') + '>ประจำ (นอนพักที่โรงเรียน)</option><option value="day"' + (v.status === 'day' ? ' selected' : '') + '>ไป-กลับ</option></select></label><div class="err" id="dlg-err"></div>' +
+      '<div class="acts"><button class="btn pri" data-action="studentSave">บันทึก</button><button class="btn" data-action="closeDlg">ยกเลิก</button></div>');
+  }
+  function studentSave() {
+    const old = view.studentNo, no = $('st-no').value.trim(), full = $('st-full').value.trim(), nick = $('st-nick').value.trim();
+    if (!no) return err('กรุณากรอกเลขที่');
+    if (!full && !nick) return err('กรุณากรอกชื่อ');
+    if (no !== old && sBy(no)) return err('เลขที่ ' + no + ' มีอยู่แล้ว');
+    mutate(() => {
+      if (old && no !== old) P.renumber(state, old, no);
+      let s = sBy(no);
+      if (!s) { s = { no: no }; state.students.push(s); }
+      Object.assign(s, { fullName: full, nick: nick, account: $('st-acc').value.trim(), status: $('st-status').value });
+      state.students = P.sortStudents(state.students);
+    });
+    closeDlg(); toast('บันทึกแล้ว');
+  }
+  function studentDetail(no) {
+    const s = sBy(no); if (!s) return;
+    view.studentNo = no;
+    const b = P.balances(state)[no], led = P.ledger(state, no);
+    const rows = led.map((e) => '<tr><td>' + P.thDate(e.date) + '</td><td class="l">' + KIND_TH[e.kind] + (e.kind === 'payout' ? ' ส.' + e.week : '') + '</td><td>' + (e.kind === 'payout' ? '−' : e.kind === 'deposit' ? '+' : '') + money(e.amount) + '</td><td>' + money(e.bank) + '</td><td>' + money(e.cash) + '</td></tr>').join('');
+    openDlg('<h3>' + h(s.no + ' · ' + nameOf(s)) + ' <span class="badge">' + P.STATUS[s.status] + '</span></h3><p class="sub">' + h(s.fullName) + (s.account ? '<br>เลขบัญชี ' + h(s.account) : '') + '</p>' +
+      '<div class="hint">ในบัญชี <b>' + money(b.bank) + '</b> · เงินสดที่ครูถือ <b>' + money(b.cash) + '</b> · รวม <b>' + money(b.total) + '</b></div>' +
+      '<h2 style="margin-top:14px">สมุดรายคน</h2>' + (led.length ? '<div class="tw"><table><thead><tr><th>วันที่</th><th class="l">รายการ</th><th>จำนวน</th><th>ในบัญชี</th><th>เงินสด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="sub">ยังไม่มีรายการ</p>') +
+      '<div class="err" id="dlg-err"></div><div class="acts"><button class="btn" data-action="studentEdit">แก้ไขข้อมูล</button><button class="btn bad" data-action="studentDelete">ลบนักเรียน</button><button class="btn" data-action="closeDlg">ปิด</button></div>');
+  }
+  function rosterDialog() {
+    const rows = view.rosterRows;
+    let prev = '';
+    if (rows) {
+      const ok = rows.filter((r) => !r.error).length;
+      prev = '<h2 style="margin-top:12px">ตัวอย่างก่อนนำเข้า</h2><div class="tw pre"><table><thead><tr><th>เลขที่</th><th class="l">ชื่อ</th><th>เล่น</th><th>บัญชี</th><th>สถานะ</th><th class="l">ผล</th></tr></thead><tbody>' +
+        rows.map((r) => '<tr><td>' + h(r.no) + '</td><td class="l">' + h(r.fullName) + '</td><td>' + h(r.nick) + '</td><td>' + h(r.account) + '</td><td>' + P.STATUS[r.status] + '</td><td class="l ' + (r.error ? 'e' : r.note ? 'n' : '') + '">' + (r.error ? '✗ ' + h(r.error) : r.note ? h(r.note) : '✓') + '</td></tr>').join('') + '</tbody></table></div>' +
+        (ok ? '<button class="btn pri" style="width:100%" data-action="rosterImport">นำเข้า ' + ok + ' คน (ข้ามแถวที่ ✗)</button>' : '<p class="err">ไม่มีแถวที่นำเข้าได้</p>');
+    }
+    openDlg('<h3>วางรายชื่อนักเรียน</h3><p class="sub">คัดลอกจากตารางเดิมแล้ววาง คอลัมน์เรียงตามนี้: เลขที่ · ชื่อ-นามสกุล · ชื่อเล่น · เลขบัญชี · สถานะ (ประจำ / ไป-กลับ) ขึ้นบรรทัดใหม่ทุกคน</p><textarea id="r-text" placeholder="016&#9;ชื่อ นามสกุล&#9;ชื่อเล่น&#9;0000001&#9;ประจำ">' + h(view.rosterText) + '</textarea>' +
+      '<div class="acts"><button class="btn" data-action="rosterPreview">ดูตัวอย่าง</button><button class="btn" data-action="closeDlg">ปิด</button></div><div class="err" id="dlg-err"></div>' + prev);
+  }
+
+  // ---------- สำรอง / นำเข้า / ปิดปี ----------
+  function downloadBackup() {
+    const txt = JSON.stringify(P.exportObject(state, new Date().toISOString()), null, 2);
+    const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = P.backupName(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    meta = { lastBackupAt: new Date().toISOString(), lastBackupHash: P.hashState(state) }; saveMeta();
+  }
+  function importPreview(text) {
+    const r = P.parseBackup(text);
+    if (!r.ok) { openDlg('<h3>นำเข้าไม่ได้</h3><p class="err">' + h(r.error) + '</p><div class="acts"><button class="btn" data-action="closeDlg">ปิด</button></div>'); return; }
+    view.imp = r.state;
+    const a = P.summary(r.state), b = P.summary(state), dirty = state.students.length && P.hashState(state) !== meta.lastBackupHash;
+    const f = (s) => s.updatedAt ? P.thDateTime(s.updatedAt) : '-';
+    openDlg('<h3>ตัวอย่างก่อนนำเข้า</h3><div class="tw"><table><thead><tr><th></th><th>ไฟล์ที่เลือก</th><th>เครื่องนี้</th></tr></thead><tbody><tr><td>แก้ไขล่าสุด</td><td>' + f(a) + '</td><td>' + f(b) + '</td></tr><tr><td>นักเรียน</td><td>' + a.students + '</td><td>' + b.students + '</td></tr><tr><td>รายการเงิน</td><td>' + a.tx + '</td><td>' + b.tx + '</td></tr></tbody></table></div>' +
+      (dirty ? '<p class="bar bar-warn" style="display:block">⚠ เครื่องนี้ยังไม่ได้สำรอง การนำเข้าจะแทนที่ข้อมูลในเครื่อง (เก็บสำเนาไว้ให้กู้คืนได้ 1 ครั้ง)</p>' : '<p class="sub">การนำเข้าจะแทนที่ข้อมูลในเครื่อง (เก็บสำเนาไว้ให้กู้คืนได้ 1 ครั้ง)</p>') +
+      '<div class="acts"><button class="btn pri" data-action="importGo">นำเข้า</button>' + (dirty ? '<button class="btn" data-action="backup">สำรองเครื่องนี้ก่อน</button>' : '') + '<button class="btn" data-action="closeDlg">ยกเลิก</button></div>');
+  }
+  function closeYearDialog() {
+    view.closeBackedUp = false;
+    openDlg('<h3>ปิดปีการศึกษา</h3><p>จะล้างรายชื่อนักเรียนและรายการเงินทั้งหมด ยอดทุกคนเป็นศูนย์ (คงค่าตั้งต้นไว้) <b>ย้อนกลับไม่ได้ ถ้าไม่มีไฟล์สำรอง</b></p>' +
+      '<div class="card" style="background:var(--bg)"><b>ขั้นที่ 1</b> ดาวน์โหลดไฟล์สำรองปีนี้ แล้วเก็บไว้ให้ดี<div class="acts"><button class="btn pri" data-action="cyBackup">ดาวน์โหลดไฟล์สำรอง</button></div><div class="sub" id="cy-state">ยังไม่ได้สำรอง</div></div>' +
+      '<div class="card" style="background:var(--bg)"><b>ขั้นที่ 2</b> พิมพ์คำว่า <b>ปิดปี</b> เพื่อยืนยัน<input id="cy-word" data-input="cyCheck" autocomplete="off"></div>' +
+      '<div class="acts"><button class="btn bad" id="cy-go" data-action="cyGo" disabled>ล้างข้อมูลและปิดปี</button><button class="btn" data-action="closeDlg">ยกเลิก</button></div>');
+  }
+  function helpDialog() {
+    openDlg('<h3>วิธีใช้</h3><div class="help"><p><b>เริ่มต้น</b> แท็บตั้งค่า → ตั้งค่าขนมรายสัปดาห์ · แท็บนักเรียน → วางรายชื่อจากตารางเดิม</p><p><b>รับโอน</b> เมื่อผู้ปกครองโอนเงินเข้าบัญชีนักเรียน (บัญชีจำลอง) → แท็บบันทึก → รับโอน</p><p><b>ถอน</b> เมื่อครูถอนเงินจากบัญชีมาเป็นเงินสด → บันทึก → ถอน</p><p><b>จ่ายค่าขนม</b> ทุกสัปดาห์ → บันทึก → จ่ายรายสัปดาห์ ติ๊กคนที่จ่าย แก้จำนวนรายคนได้</p><p><b>ยอด</b> ในบัญชี = รับโอน − ถอน · เงินสดที่ครูถือ = ถอน − จ่าย · รวมคงเหลือ = สองกองรวมกัน</p><p><b>สำรอง</b> กดสำรองเป็นไฟล์เป็นระยะ เก็บใน iCloud Drive ข้อมูลอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ใด</p><p><b>⚠ รายการเตือน</b> เป็นแค่เตือน ไม่ห้ามบันทึก</p></div><div class="acts"><button class="btn" data-action="closeDlg">ปิด</button></div>');
+  }
+
+  // ---------- เหตุการณ์ ----------
+  function act(a, el) {
+    switch (a) {
+      case 'tab': view.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
+      case 'closeDlg': closeDlg(); break;
+      case 'toggleIssues': view.allIssues = !view.allIssues; render(); break;
+      case 'sum': view.sum = el.dataset.mode; render(); break;
+      case 'print': window.print(); break;
+      case 'newTx': txForm(el.dataset.kind); break;
+      case 'editTx': txForm(el.dataset.kind, el.dataset.id); break;
+      case 'hint': $('hint').innerHTML = hintHtml(el.value); break;
+      case 'txSave': txSave(); break;
+      case 'txDelete':
+        if (confirm('ลบรายการนี้?')) { const k = view.tx.kind, id = view.tx.id; mutate(() => { state[P.KINDS[k]] = state[P.KINDS[k]].filter((x) => x.id !== id); }); closeDlg(); toast('ลบแล้ว'); }
+        break;
+      case 'weekly': weeklyForm(); break;
+      case 'weekChange': weeklyForm(Number($('f-week').value) >= 1 ? Math.floor(Number($('f-week').value)) : null, $('f-date').value || null); break;
+      case 'weeklySave': weeklySave(); break;
+      case 'newStudent': studentForm(); break;
+      case 'student': studentDetail(el.dataset.no); break;
+      case 'studentEdit': studentForm(view.studentNo); break;
+      case 'studentSave': studentSave(); break;
+      case 'studentDelete': {
+        const no = view.studentNo;
+        if (P.ledger(state, no).length) return err('นักเรียนคนนี้มีรายการเงิน ต้องลบรายการของเขาก่อน');
+        if (confirm('ลบนักเรียนเลขที่ ' + no + ' ?')) { mutate(() => { state.students = state.students.filter((s) => s.no !== no); }); closeDlg(); toast('ลบแล้ว'); }
+        break;
+      }
+      case 'roster': view.rosterRows = null; rosterDialog(); break;
+      case 'rosterPreview': view.rosterText = $('r-text').value; view.rosterRows = P.parseRoster(view.rosterText, state.students); rosterDialog(); break;
+      case 'rosterImport': {
+        keepPrev(); let n = 0;
+        mutate(() => { n = P.applyRoster(state, view.rosterRows); });
+        view.rosterText = ''; view.rosterRows = null; closeDlg(); toast('นำเข้า ' + n + ' คนแล้ว'); break;
+      }
+      case 'saveSettings': {
+        const w = $('s-weekly').value.trim() === '' ? 0 : P.parseMoney($('s-weekly').value);
+        if (w == null) { $('set-err').textContent = 'จำนวนเงินไม่ถูกต้อง'; break; }
+        mutate(() => { state.settings.weekly = w; state.settings.yearLabel = $('s-year').value.trim(); });
+        toast('บันทึกแล้ว'); break;
+      }
+      case 'backup': downloadBackup(); toast('สร้างไฟล์สำรองแล้ว เก็บไว้ใน iCloud Drive'); render(); break;
+      case 'pickFile': $('importFile').click(); break;
+      case 'importGo':
+        keepPrev(); state = view.imp; view.imp = null; save(); closeDlg(); view.tab = 'home'; render(); toast('นำเข้าแล้ว'); break;
+      case 'restorePrev': {
+        let raw; try { raw = localStorage.getItem(KEY_PREV); } catch (e) { /* ignore */ }
+        const r = raw ? P.parseBackup(raw) : { ok: false };
+        if (!r.ok) { toast('ไม่มีสำเนาให้กู้คืน'); break; }
+        if (confirm('แทนที่ข้อมูลปัจจุบันด้วยสำเนาก่อนนำเข้า/ปิดปีล่าสุด? (ข้อมูลปัจจุบันจะถูกเก็บเป็นสำเนาแทน)')) { keepPrev(); state = r.state; save(); render(); toast('กู้คืนแล้ว'); }
+        break;
+      }
+      case 'closeYear': closeYearDialog(); break;
+      case 'cyBackup': downloadBackup(); view.closeBackedUp = true; $('cy-state').textContent = '✓ สร้างไฟล์สำรองแล้ว (ตรวจในโฟลเดอร์ดาวน์โหลดว่ามีไฟล์)'; act('cyCheck'); break;
+      case 'cyCheck': $('cy-go').disabled = !(view.closeBackedUp && $('cy-word').value.trim() === 'ปิดปี'); break;
+      case 'cyGo':
+        if (!view.closeBackedUp || $('cy-word').value.trim() !== 'ปิดปี') break;
+        keepPrev(); state = P.closeYear(state, new Date().toISOString()); save();
+        meta = { lastBackupAt: meta.lastBackupAt, lastBackupHash: P.hashState(state) }; saveMeta();
+        view.closeBackedUp = false; closeDlg(); view.tab = 'home'; render(); toast('ปิดปีแล้ว พร้อมรับห้องใหม่ (วางรายชื่อที่แท็บนักเรียน)'); break;
+      case 'help': helpDialog(); break;
+    }
+  }
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-action]'); if (el) act(el.dataset.action, el); });
+  document.addEventListener('change', (e) => { const el = e.target.closest('[data-change]'); if (el) act(el.dataset.change, el); });
+  document.addEventListener('input', (e) => { const el = e.target.closest('[data-input]'); if (el) act(el.dataset.input, el); });
+  $('importFile').addEventListener('change', (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => importPreview(String(rd.result));
+    rd.onerror = () => toast('อ่านไฟล์ไม่ได้');
+    rd.readAsText(f);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
