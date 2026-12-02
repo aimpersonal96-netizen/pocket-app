@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- ไฟล์นี้สร้างอัตโนมัติจาก index.html + app.css + core.js + app.js ด้วย scripts/build.js (เวอร์ชัน 0.1.0) อย่าแก้ตรงนี้ แก้ที่ต้นทางแล้วรัน npm run build -->
+<!-- ไฟล์นี้สร้างอัตโนมัติจาก index.html + app.css + core.js + app.js ด้วย scripts/build.js (เวอร์ชัน 0.3.0) อย่าแก้ตรงนี้ แก้ที่ต้นทางแล้วรัน npm run build -->
 <html lang="th">
 <head>
 <meta charset="utf-8">
@@ -11,83 +11,123 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>สมุดค่าขนมนักเรียน</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#6c6c70;--line:#e3e3e8;--blue:#0a66c2;--ok:#1a7f37;--warn:#b45309;--warnbg:#fff4e0;--bad:#c62828;--badbg:#fdeaea}
+/* ธีมกระจกฝ้าโทนน้ำเงินไล่เฉด (สว่าง/มืด) — สีหลักจากจานสี #03195b #0b2cb1 #1951fc #3781fc #cbe9fd
+   โทเค็นสีตัวอักษร/พื้นหลังเขียนเป็น hex 6 หลักเสมอ (เทสต์คำนวณความต่างสีจากบล็อกนี้) */
+:root{color-scheme:light;
+--bg1:#eef3fd;--bg2:#d5e3fb;--ink:#0a1a3f;--mute:#4a5878;--blue:#1545d6;--blue2:#0b2cb1;
+--ok:#12703a;--warn:#9a4a05;--bad:#a31f17;--top1:#1951fc;--top2:#0b2cb1;
+--nav:rgba(255,255,255,.84);--card-t:rgba(255,255,255,.72);--card:rgba(255,255,255,.42);--card-s:#ffffff;--edge:rgba(255,255,255,.75);--line:rgba(25,81,252,.14);
+--field:#ffffff;--field-b:#b4c3e6;--hint:rgba(25,81,252,.08);--dlg:#ffffff;
+--warnbg:rgba(255,241,214,.94);--badbg:rgba(253,232,230,.94);
+--chip-d:#e3ecff;--chip-dc:#1951fc;--chip-w:#ffedcf;--chip-wc:#9a4a05;--chip-p:#dcf5e6;--chip-pc:#12703a;
+--shadow:0 8px 24px rgba(11,44,177,.12);--glow1:rgba(55,129,252,.55);--glow2:rgba(110,193,255,.65)}
+:root[data-theme=dark]{color-scheme:dark;
+--bg1:#071544;--bg2:#02081f;--ink:#eaf1ff;--mute:#b4c4e8;--blue:#6ea3ff;--blue2:#3781fc;
+--ok:#6ee7a0;--warn:#fbbf24;--bad:#ff9d94;--top1:#0b2cb1;--top2:#03195b;
+--nav:rgba(12,26,74,.84);--card-t:rgba(16,32,92,.66);--card:rgba(24,48,140,.34);--card-s:#0f1f58;--edge:rgba(203,233,253,.24);--line:rgba(203,233,253,.14);
+--field:#0c1946;--field-b:#3a4f96;--hint:rgba(203,233,253,.08);--dlg:#0c1a4a;
+--warnbg:rgba(58,40,6,.86);--badbg:rgba(70,20,24,.86);
+--chip-d:rgba(110,163,255,.2);--chip-dc:#a9c8ff;--chip-w:rgba(251,191,36,.18);--chip-wc:#fbbf24;--chip-p:rgba(110,231,160,.18);--chip-pc:#6ee7a0;
+--shadow:0 10px 30px rgba(0,0,0,.5);--glow1:rgba(55,129,252,.55);--glow2:rgba(25,81,252,.65)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Sarabun","Noto Sans Thai",sans-serif}
-.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
-.top-in{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
-.ver{font-size:12px;opacity:.8}
-main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{flex:1;border:0;background:none;padding:8px 2px 6px;font:inherit;font-size:12px;color:var(--mute);min-height:56px}
-.tabs button span{display:block;font-size:22px;line-height:1.1}
-.tabs button.on{color:var(--blue);font-weight:600}
-.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+html{-webkit-text-size-adjust:100%;background:var(--bg2)}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Sarabun","Noto Sans Thai",sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(circle at 6% 12%,var(--glow1),transparent 36%),radial-gradient(circle at 98% 30%,var(--glow2),transparent 34%),radial-gradient(circle at 12% 62%,var(--glow2),transparent 30%),radial-gradient(circle at 92% 88%,var(--glow1),transparent 34%),linear-gradient(165deg,var(--bg1),var(--bg2))}
+.top{position:sticky;top:0;z-index:6;background:linear-gradient(135deg,var(--top1),var(--top2));color:#fff;padding-top:env(safe-area-inset-top);border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(3,25,91,.25)}
+.top-in{display:flex;align-items:center;gap:10px;padding:10px 16px 12px;max-width:760px;margin:0 auto}
+.top-in b{flex:1}
+.ver{font-size:12px;opacity:.85}
+.theme-btn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:40px;height:40px;min-height:40px;font-size:19px;padding:0;line-height:1}
+main{max-width:760px;margin:0 auto;padding:14px 12px calc(112px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:5;display:flex;gap:2px;padding:4px;border-radius:28px;background:var(--card-s);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.tabs button{flex:1;border:0;background:none;padding:6px 2px 5px;font:inherit;font-size:12px;color:var(--mute);min-height:54px;border-radius:22px}
+.tabs button span{display:block;font-size:21px;line-height:1.15}
+.tabs button.on{color:var(--blue);font-weight:600;background:var(--hint)}
+.card{background:var(--card-s);border:1px solid var(--edge);border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
 .card.ok{color:var(--ok)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .grid .card{margin:0}.wide{grid-column:1/-1}
-.big .k{color:var(--mute);font-size:13px}.big .v{font-size:26px;font-weight:700;margin-top:2px}
+.big .k{color:var(--mute);font-size:13px}.big .v{font-size:26px;font-weight:700;margin-top:2px;letter-spacing:.2px}
+.card.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#1951fc 0%,#0b2cb1 55%,#03195b 100%);color:#fff;border-color:rgba(255,255,255,.28);box-shadow:0 14px 34px rgba(25,81,252,.38)}
+.card.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(203,233,253,.45),transparent 68%)}
+.card.hero .k,.card.hero .sub{color:rgba(255,255,255,.86)}
+.card.hero .v{font-size:36px}
 .sub,small{color:var(--mute);font-size:13px;display:block}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h2{font-size:17px;margin:4px 2px 10px}
-.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;font:inherit;min-height:48px;padding:0 16px}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.btn.bad{color:var(--bad);border-color:#f0c4c4}
-.btn.sm{min-height:34px;padding:0 12px;font-size:14px;margin-left:8px}
+.btn{border:1px solid var(--line);background:var(--card-s);color:var(--ink);border-radius:14px;font:inherit;min-height:48px;padding:0 16px}
+.btn.pri{border:0;border-radius:999px;background:linear-gradient(135deg,#1951fc,#0b2cb1);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(25,81,252,.35)}
+.btn.bad{color:var(--bad);border-color:rgba(220,38,38,.35)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px;margin-left:8px;border-radius:999px}
 .btn:disabled{opacity:.45}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.qa-b{background:none;border:0;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;min-height:88px;padding:6px 0}
+.qa-b .circ{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#3781fc,#0b2cb1);box-shadow:0 8px 18px rgba(25,81,252,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
-.btns .btn{min-height:70px;font-weight:600;line-height:1.25}
+.btns .btn{min-height:76px;font-weight:600;line-height:1.25;border-radius:18px}
 .btns .btn span{display:block;font-size:24px}
-.bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px;color:var(--ok)}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--card-s);border:1px solid var(--edge);border-radius:16px;padding:8px 12px;margin-bottom:12px;font-size:14px;color:var(--ok)}
 .bar-warn{background:var(--warnbg);color:var(--warn)}
 .bar-bad{background:var(--badbg);color:var(--bad)}
 ul{list-style:none;margin:0;padding:0}
 .card ul li+li,.list li+li{border-top:1px solid var(--line)}
-.list{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.li{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:12px 14px;min-height:56px}
+.list{background:var(--card-s);border:1px solid var(--edge);box-shadow:var(--shadow);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;padding:12px 14px;min-height:58px}
 .grow{flex:1;min-width:0}.grow b{display:block}
 .amt{font-weight:600;white-space:nowrap}
-.chip{font-size:12px;border-radius:8px;padding:2px 8px;white-space:nowrap;background:#e8f0fb;color:var(--blue)}
-.c-withdraw{background:#fdf0dc;color:var(--warn)}.c-payout{background:#e6f4ea;color:var(--ok)}
-.badge{font-size:12px;border-radius:8px;padding:1px 7px;background:#eee;color:var(--mute)}
+.chip{font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--chip-d);color:var(--chip-dc)}
+.c-withdraw{background:var(--chip-w);color:var(--chip-wc)}.c-payout{background:var(--chip-p);color:var(--chip-pc)}
+.badge{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--hint);color:var(--mute)}
 .warn{padding:8px 0;font-size:14px;color:var(--warn)}
 .warn button{all:unset;cursor:pointer;display:block;width:100%}
 .warn b{color:var(--ink)}
 label.f{display:block;margin:10px 0}
 label.f>span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:46px;border:1px solid #c7c7cc;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:46px;border:1px solid var(--field-b);border-radius:14px;padding:8px 12px;background:var(--field);color:var(--ink)}
 textarea{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:16px}
-input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none}
+textarea.msg-ta{font-family:inherit;min-height:230px;line-height:1.5}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:#1951fc}
 .chk{display:flex;align-items:center;gap:10px}
 .dlg-in{padding:16px;max-height:86vh;overflow:auto}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog{border:1px solid var(--edge);border-radius:26px;padding:0;width:min(560px,94vw);max-height:90vh;color:var(--ink);background:var(--dlg);box-shadow:0 24px 60px rgba(3,25,91,.4)}
+dialog::backdrop{background:rgba(3,25,91,.5)}
 .dlg-in h3{margin:0 0 6px;font-size:18px}
 .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.acts .btn{flex:1}
 .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:6px}
-.hint{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:6px;min-height:20px}
+.hint{background:var(--hint);border-radius:14px;padding:8px 12px;font-size:14px;margin-top:6px;min-height:20px}
 .wk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
 .wk.done{color:var(--mute)}
 .wk .amt-in{width:110px;text-align:right}
-.tw{overflow-x:auto;background:var(--card);border-radius:14px;margin-bottom:12px}
+.tw{overflow-x:auto;background:var(--card-s);border:1px solid var(--edge);border-radius:20px;margin-bottom:12px;box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
-th{background:#fafafc;color:var(--mute);font-weight:600;position:sticky;top:0}
+th{background:var(--hint);color:var(--mute);font-weight:600}
 td:first-child,th:first-child,td.l,th.l{text-align:left}
-tfoot td{font-weight:700;background:#fafafc}
-.seg{display:flex;gap:8px;margin-bottom:12px}.seg .btn{flex:1;min-height:42px}.seg .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+tfoot td{font-weight:700;background:var(--hint)}
+.seg{display:flex;gap:8px;margin-bottom:12px}.seg .btn{flex:1;min-height:42px;border-radius:999px}.seg .on{background:linear-gradient(135deg,#1951fc,#0b2cb1);color:#fff;border-color:transparent}
 .neg{color:var(--bad)}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1e;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#03195b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:10px 18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
 .toast.on{opacity:1}
 .pre td,.pre th{font-size:13px}.pre .e{color:var(--bad)}.pre .n{color:var(--warn)}
 .help p{margin:6px 0}.help b{color:var(--blue)}
-@media print{.top,.tabs,.toast,.noprint,.seg{display:none!important}body{background:#fff}.tw{box-shadow:none;overflow:visible}main{padding:0}}
+/* กระจกฝ้า: ใช้เฉพาะเมื่อเบราว์เซอร์รองรับ ไม่งั้นคงเป็นสีทึบอ่านชัด */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+.card,.bar{background:var(--card);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+.list,.tw{background:var(--card-t);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.tabs{background:var(--nav);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.bar-warn{background:var(--warnbg)}.bar-bad{background:var(--badbg)}
+.card.hero{background:linear-gradient(135deg,#1951fc 0%,#0b2cb1 55%,#03195b 100%)}
+}
+@media print{:root,:root[data-theme=dark]{color-scheme:light}
+body::before,.top,.tabs,.toast,.noprint,.seg{display:none!important}
+html,body,.card,.tw,.list,table,th,td,tfoot td{background:#fff!important;color:#000!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tw{overflow:visible}main{padding:0}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="top-in"><b>💰 สมุดค่าขนมนักเรียน</b><span id="ver" class="ver"></span></div>
+  <div class="top-in"><b>💰 สมุดค่าขนมนักเรียน</b><span id="ver" class="ver"></span><button id="themeBtn" class="theme-btn" data-action="theme" aria-label="โหมดหน้าจอ"></button></div>
 </header>
 
 <main id="app"></main>
@@ -106,7 +146,7 @@ tfoot td{font-weight:700;background:#fafafc}
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.POCKET = api;
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '0.1.0';
+  const APP_VERSION = '0.3.0';
   const SCHEMA = 1;
   const STATUS = { board: 'ประจำ', day: 'ไป-กลับ' };
   const KINDS = { deposit: 'deposits', withdraw: 'withdrawals', payout: 'payouts' };
@@ -146,7 +186,7 @@ tfoot td{font-weight:700;background:#fafafc}
 
   // ---------- ข้อมูล ----------
   function defaultState() {
-    return { version: SCHEMA, updatedAt: null, seq: 0, settings: { weekly: 0, yearLabel: '', lastClosedAt: null }, students: [], deposits: [], withdrawals: [], payouts: [] };
+    return { version: SCHEMA, updatedAt: null, seq: 0, settings: { weekly: 0, yearLabel: '', lastClosedAt: null, school: { bank: '', no: '', name: '' }, msg: { transfer: '', summary: '' } }, students: [], deposits: [], withdrawals: [], payouts: [] };
   }
   const idNum = (id) => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
   function nextId(state, prefix) { state.seq = (state.seq || 0) + 1; return prefix + state.seq; }
@@ -172,11 +212,14 @@ tfoot td{font-weight:700;background:#fafafc}
     }
     return null;
   }
+  const str = (v) => (typeof v === 'string' ? v : '');
   function normalize(s) { // เรียกหลัง checkState ผ่านแล้วเท่านั้น
     const d = defaultState(), st = s.settings || {};
     const out = {
       version: SCHEMA, updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : null, seq: 0,
-      settings: { weekly: Number.isSafeInteger(st.weekly) && st.weekly >= 0 ? st.weekly : d.settings.weekly, yearLabel: typeof st.yearLabel === 'string' ? st.yearLabel : '', lastClosedAt: typeof st.lastClosedAt === 'string' ? st.lastClosedAt : null },
+      settings: { weekly: Number.isSafeInteger(st.weekly) && st.weekly >= 0 ? st.weekly : d.settings.weekly, yearLabel: typeof st.yearLabel === 'string' ? st.yearLabel : '', lastClosedAt: typeof st.lastClosedAt === 'string' ? st.lastClosedAt : null,
+        school: { bank: str(st.school && st.school.bank), no: str(st.school && st.school.no), name: str(st.school && st.school.name) },
+        msg: { transfer: str(st.msg && st.msg.transfer), summary: str(st.msg && st.msg.summary) } },
       students: s.students.map((x) => ({ no: x.no, fullName: x.fullName, nick: x.nick, account: x.account, status: x.status })),
       deposits: s.deposits.map((t) => ({ id: t.id, date: t.date, no: t.no, amount: t.amount, note: String(t.note || '') })),
       withdrawals: s.withdrawals.map((t) => ({ id: t.id, date: t.date, no: t.no, amount: t.amount, page: String(t.page || ''), note: String(t.note || '') })),
@@ -313,10 +356,40 @@ tfoot td{font-weight:700;background:#fafafc}
     state.students = sortStudents(state.students);
   }
 
+  // ---------- ข้อความแจ้งผู้ปกครอง (คัดลอกไปส่ง LINE) ----------
+  // บัญชีกลางของโรงเรียนอยู่ใน settings.school (เก็บในเครื่อง/ไฟล์สำรองเท่านั้น ไม่เข้า git) ข้อความแก้ได้ที่ตั้งค่า ถ้าเว้นว่างใช้ค่าเริ่มต้นนี้
+  const MSG_DEFAULT = {
+    transfer: ['สวัสดีครับ ค่าขนมของน้อง{ชื่อเล่น}', 'เพื่อความโปร่งใสและเป็นการป้องกันความเข้าใจคลาดเคลื่อนเรื่องเงินของนักเรียน',
+      'โรงเรียนจึงให้ผู้ปกครองโอนเงินเข้า "บัญชีกลางของโรงเรียน" โดยตรง', 'ไม่โอนผ่านครูประจำชั้นหรือบัญชีส่วนตัวของครู', '',
+      'ธนาคาร: {ธนาคาร}', 'เลขที่บัญชี: {เลขบัญชี}', 'ชื่อบัญชี: {ชื่อบัญชี}', '', 'ข้อควรทราบ',
+      '1. โอนแล้วโปรดเก็บสลิปไว้ [และส่งสลิปให้ครูประจำชั้นทาง LINE ส่วนตัวเพื่อบันทึกยอด]',
+      '2. โปรดระบุชื่อนักเรียนไว้ในบันทึกช่วยจำของการโอน หรือในข้อความที่ส่งสลิป',
+      '3. ค่าขนมที่ฝากตามกำหนด: [จำนวนเงินต่อสัปดาห์/เดือน] [กำหนดโอนภายในวันที่ ...]',
+      '4. ครูประจำชั้นจะส่งสลิปให้การเงินตรวจสอบยอดเข้าบัญชีของน้อง (เลขบัญชีนักเรียน {บัญชีนักเรียน}) อีกครั้ง', '',
+      'หากมีข้อสงสัย ติดต่อครูประจำชั้นได้ที่ [ทางไลน์ส่วนตัว]', 'ขอบคุณครับ'].join('\n'),
+    summary: ['แจ้งยอดค่าขนมของ {ชื่อเล่น} ({ชื่อ}) เลขที่ {เลขที่}', 'ข้อมูล ณ วันที่ {วันที่}', '',
+      'ฝากเข้าทั้งหมด: {รับโอนรวม} บาท', 'จ่ายค่าขนมไปแล้ว: {จ่ายรวม} บาท', 'คงเหลือรวม: {ยอดรวม} บาท',
+      '(ในบัญชี {ยอดในบัญชี} บาท · เงินสดที่ครูถือไว้ให้ {เงินสด} บาท)', '', 'หากมีข้อสงสัย ติดต่อครูประจำชั้นได้ครับ'].join('\n')
+  };
+  const MSG_SCHOOL_KEYS = { 'ธนาคาร': 'bank', 'เลขบัญชี': 'no', 'ชื่อบัญชี': 'name' };
+  function msgTemplate(state, kind) { const t = state.settings.msg && state.settings.msg[kind]; return t && t.trim() ? t : MSG_DEFAULT[kind]; }
+  function renderMessage(tpl, vars) { return String(tpl).replace(/\{([^{}]+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m)); }
+  function buildMessage(state, no, kind, today) {
+    const s = state.students.filter((x) => x.no === no)[0];
+    if (!s || !MSG_DEFAULT[kind]) return { ok: false, error: 'ไม่พบนักเรียนหรือประเภทข้อความ' };
+    const tpl = msgTemplate(state, kind), sc = state.settings.school || {}, b = balances(state)[no];
+    const missing = Object.keys(MSG_SCHOOL_KEYS).filter((k) => tpl.indexOf('{' + k + '}') >= 0 && !String(sc[MSG_SCHOOL_KEYS[k]] || '').trim());
+    if (missing.length) return { ok: false, error: 'ยังไม่ได้กรอกบัญชีกลางของโรงเรียน: ' + missing.join(', ') + ' (ไปที่ตั้งค่า)' };
+    const vars = { 'ชื่อ': s.fullName || s.nick, 'ชื่อเล่น': s.nick || s.fullName, 'เลขที่': s.no, 'บัญชีนักเรียน': String(s.account || '').trim() || '[เลขบัญชีนักเรียน]', 'ธนาคาร': String(sc.bank || '').trim(), 'เลขบัญชี': String(sc.no || '').trim(), 'ชื่อบัญชี': String(sc.name || '').trim(),
+      'รับโอนรวม': fmtMoney(b.received), 'จ่ายรวม': fmtMoney(b.paid), 'ยอดในบัญชี': fmtMoney(b.bank), 'เงินสด': fmtMoney(b.cash), 'ยอดรวม': fmtMoney(b.total), 'วันที่': thDate(today || todayStr()) };
+    const warn = tpl.indexOf('{บัญชีนักเรียน}') >= 0 && !String(s.account || '').trim() ? 'นักเรียนคนนี้ยังไม่มีเลขบัญชี ข้อความมี [เลขบัญชีนักเรียน] ให้แก้เอง หรือกรอกเลขบัญชีที่ข้อมูลนักเรียนก่อน' : '';
+    return { ok: true, text: renderMessage(tpl, vars), warn: warn };
+  }
+
   // ---------- ปิดปี / สำรอง ----------
   function closeYear(state, nowIso) { // ล้างนักเรียนและรายการเงิน ยอดทุกคนเป็นศูนย์ คงค่าตั้ง
     const n = defaultState();
-    n.settings = { weekly: state.settings.weekly, yearLabel: state.settings.yearLabel, lastClosedAt: nowIso };
+    n.settings = Object.assign({}, state.settings, { school: Object.assign({}, state.settings.school), msg: Object.assign({}, state.settings.msg), lastClosedAt: nowIso });
     n.updatedAt = nowIso;
     return n;
   }
@@ -338,7 +411,7 @@ tfoot td{font-weight:700;background:#fafafc}
   }
   function backupName(d) { d = d || new Date(); return 'sod-pocket-backup-' + todayStr(d) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json'; }
 
-  return { APP_VERSION, SCHEMA, STATUS, KINDS, TH_MONTH, parseMoney, fmtMoney, moneyInput, isDate, todayStr, thDate, thDateTime, monthLabel, defaultState, nextId, checkState, normalize, sortStudents, balances, totals, monthly, events, ledger, weekPlan, suggestWeek, label, validate, parseRoster, applyRoster, renumber, closeYear, exportObject, parseBackup, summary, hashState, backupName };
+  return { MSG_DEFAULT, msgTemplate, renderMessage, buildMessage, APP_VERSION, SCHEMA, STATUS, KINDS, TH_MONTH, parseMoney, fmtMoney, moneyInput, isDate, todayStr, thDate, thDateTime, monthLabel, defaultState, nextId, checkState, normalize, sortStudents, balances, totals, monthly, events, ledger, weekPlan, suggestWeek, label, validate, parseRoster, applyRoster, renumber, closeYear, exportObject, parseBackup, summary, hashState, backupName };
 });
 </script>
 <script>
@@ -347,11 +420,26 @@ tfoot td{font-weight:700;background:#fafafc}
 (function () {
   const P = window.POCKET;
   const KEY = 'pocket-v1', KEY_META = 'pocket-v1-meta', KEY_PREV = 'pocket-v1-prev';
+  const MSG_VARS = ['ชื่อ', 'ชื่อเล่น', 'เลขที่', 'บัญชีนักเรียน', 'ธนาคาร', 'เลขบัญชี', 'ชื่อบัญชี', 'รับโอนรวม', 'จ่ายรวม', 'ยอดในบัญชี', 'เงินสด', 'ยอดรวม', 'วันที่'];
   const KIND_TH = { deposit: 'รับโอน', withdraw: 'ถอน', payout: 'จ่ายค่าขนม' };
   const KIND_TITLE = { deposit: 'รับโอนจากผู้ปกครอง', withdraw: 'ถอนเงินจากบัญชี', payout: 'จ่ายค่าขนม' };
   const TABS = [['home', '🏠', 'หน้าแรก'], ['record', '✍️', 'บันทึก'], ['students', '👦', 'นักเรียน'], ['summary', '📊', 'สรุป'], ['settings', '⚙️', 'ตั้งค่า']];
   const view = { tab: 'home', sum: 'student', allIssues: false, tx: null, studentNo: null, rosterText: '', rosterRows: null, closeBackedUp: false, imp: null, weekly: null };
   let storeOk = true;
+  // ---------- ธีม (ตามเครื่อง / มืด / สว่าง) ----------
+  const KEY_THEME = 'pocket-v1-theme', THEME_TH = { auto: 'ตามเครื่อง', dark: 'มืด', light: 'สว่าง' };
+  let themeMode = 'auto';
+  try { const v = localStorage.getItem(KEY_THEME); if (v === 'dark' || v === 'light') themeMode = v; } catch (e) { /* ignore */ }
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    const eff = themeMode === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : themeMode;
+    document.documentElement.setAttribute('data-theme', eff);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', eff === 'dark' ? '#03195b' : '#1951fc');
+    const b = document.getElementById('themeBtn');
+    if (b) { b.textContent = { auto: '🌓', dark: '🌙', light: '☀️' }[themeMode]; b.setAttribute('aria-label', 'โหมดหน้าจอ: ' + THEME_TH[themeMode] + ' (แตะเพื่อเปลี่ยน)'); }
+  }
+  if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (themeMode === 'auto') applyTheme(); });
+  applyTheme();
 
   const $ = (id) => document.getElementById(id);
   const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -421,9 +509,10 @@ tfoot td{font-weight:700;background:#fafafc}
     const t = P.totals(state), iss = P.validate(state, P.todayStr());
     const wk = P.suggestWeek(state), plan = P.weekPlan(state, wk), paid = plan.filter((r) => r.paid != null).length;
     return storeBanner() + backupBar() +
-      '<section class="grid"><div class="card big"><div class="k">ในบัญชีธนาคาร</div><div class="v">' + money(t.bank) + '</div></div>' +
-      '<div class="card big"><div class="k">เงินสดที่ครูถือ</div><div class="v">' + money(t.cash) + '</div></div>' +
-      '<div class="card big wide"><div class="k">ยอดรวมคงเหลือทั้งห้อง</div><div class="v">' + money(t.total) + '</div><div class="sub">นักเรียน ' + t.count + ' คน (ประจำ ' + t.board + ' · ไป-กลับ ' + t.day + ')</div></div></section>' +
+      '<section class="grid"><div class="card hero big wide"><div class="k">ยอดรวมคงเหลือทั้งห้อง</div><div class="v">' + money(t.total) + '</div><div class="sub">นักเรียน ' + t.count + ' คน (ประจำ ' + t.board + ' · ไป-กลับ ' + t.day + ')</div></div>' +
+      '<div class="card big"><div class="k">ในบัญชีธนาคาร</div><div class="v">' + money(t.bank) + '</div></div>' +
+      '<div class="card big"><div class="k">เงินสดที่ครูถือ</div><div class="v">' + money(t.cash) + '</div></div></section>' +
+      '<section class="card qa"><button class="qa-b" data-action="newTx" data-kind="deposit"><span class="circ">⬇️</span>รับโอน</button><button class="qa-b" data-action="newTx" data-kind="withdraw"><span class="circ">🏧</span>ถอน</button><button class="qa-b" data-action="newTx" data-kind="payout"><span class="circ">🍬</span>จ่ายค่าขนม</button><button class="qa-b" data-action="weekly"><span class="circ">📅</span>จ่ายรายสัปดาห์</button></section>' +
       '<section class="card"><div class="row"><div><b>สัปดาห์ที่ ' + wk + '</b><div class="sub">จ่ายแล้ว ' + paid + '/' + plan.length + ' คน</div></div><button class="btn pri" data-action="weekly">จ่ายรายสัปดาห์</button></div></section>' +
       issuesCard(iss);
   }
@@ -463,10 +552,15 @@ tfoot td{font-weight:700;background:#fafafc}
     return seg + body + '<button class="btn noprint" style="width:100%" data-action="print">พิมพ์ / บันทึกเป็น PDF</button>';
   }
   function vSettings() {
-    const s = P.summary(state), hasPrev = !!localStorage.getItem(KEY_PREV);
+    const s = P.summary(state), hasPrev = !!localStorage.getItem(KEY_PREV), sc = state.settings.school || {};
     return storeBanner() + backupBar() +
       '<section class="card"><h2>ค่าตั้งต้น</h2><label class="f"><span>ค่าขนมรายสัปดาห์ต่อคน (บาท) — ใช้เติมในหน้า "จ่ายรายสัปดาห์" แก้รายคนได้</span><input id="s-weekly" inputmode="decimal" value="' + (state.settings.weekly ? P.moneyInput(state.settings.weekly) : '') + '" placeholder="เช่น 100"></label>' +
       '<label class="f"><span>ปีการศึกษา (ใช้เป็นหัวรายงาน)</span><input id="s-year" value="' + h(state.settings.yearLabel) + '" placeholder="เช่น 2569"></label><div class="err" id="set-err"></div><button class="btn pri" data-action="saveSettings">บันทึกค่าตั้งต้น</button></section>' +
+      '<section class="card"><h2>บัญชีกลางของโรงเรียน</h2><p class="sub">บัญชีที่ผู้ปกครองโอนเข้าโดยตรง (ไม่ผ่านครูประจำชั้น) ใช้ใส่ในข้อความแจ้งผู้ปกครอง เก็บในเครื่องนี้และไฟล์สำรองเท่านั้น</p>' +
+      '<label class="f"><span>ธนาคาร</span><input id="s-bank" value="' + h(sc.bank) + '" placeholder="เช่น ธนาคารอาคารสงเคราะห์ (ธอส.)"></label><label class="f"><span>เลขที่บัญชี</span><input id="s-accno" inputmode="numeric" value="' + h(sc.no) + '"></label><label class="f"><span>ชื่อบัญชี</span><input id="s-accname" value="' + h(sc.name) + '"></label><button class="btn pri" data-action="saveSchool">บันทึกบัญชีกลาง</button></section>' +
+      '<section class="card"><h2>ข้อความแจ้งผู้ปกครอง</h2><p class="sub">ใช้ที่หน้านักเรียน → แตะชื่อ → ปุ่มข้อความ แก้ถ้อยคำได้ ตัวแปรที่ใช้ได้: ' + MSG_VARS.map((v) => '{' + v + '}').join(' ') + ' · ข้อความใน [ ] คือจุดที่ต้องแก้เอง</p>' +
+      '<label class="f"><span>ข้อความแจ้งโอนเงิน</span><textarea class="msg-ta" id="s-msg-transfer">' + h(P.msgTemplate(state, 'transfer')) + '</textarea></label><label class="f"><span>ข้อความสรุปยอด</span><textarea class="msg-ta" id="s-msg-summary">' + h(P.msgTemplate(state, 'summary')) + '</textarea></label>' +
+      '<div class="acts"><button class="btn pri" data-action="saveMsg">บันทึกข้อความ</button><button class="btn" data-action="resetMsg">คืนค่าเริ่มต้น</button></div></section>' +
       '<section class="card"><h2>สำรองและกู้คืน</h2><p class="sub">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ควรสำรองเป็นไฟล์แล้วเก็บใน iCloud Drive<br>ตอนนี้มี ' + s.students + ' นักเรียน ' + s.tx + ' รายการ</p><div class="acts"><button class="btn pri" data-action="backup">สำรองข้อมูล</button><button class="btn" data-action="pickFile">นำเข้าไฟล์สำรอง</button></div>' +
       (hasPrev ? '<div class="acts"><button class="btn" data-action="restorePrev">กู้คืนสำเนาก่อนนำเข้า/ปิดปีล่าสุด</button></div>' : '') + '</section>' +
       '<section class="card"><h2>ปิดปีการศึกษา</h2><p class="sub">สำรองไฟล์ก่อน แล้วล้างรายชื่อและรายการเงินทั้งหมด ยอดทุกคนเป็นศูนย์ เพื่อรับห้องใหม่' + (state.settings.lastClosedAt ? '<br>ปิดปีล่าสุด ' + P.thDateTime(state.settings.lastClosedAt) : '') + '</p><button class="btn bad" data-action="closeYear">ปิดปีการศึกษา…</button></section>' +
@@ -573,7 +667,23 @@ tfoot td{font-weight:700;background:#fafafc}
     openDlg('<h3>' + h(s.no + ' · ' + nameOf(s)) + ' <span class="badge">' + P.STATUS[s.status] + '</span></h3><p class="sub">' + h(s.fullName) + (s.account ? '<br>เลขบัญชี ' + h(s.account) : '') + '</p>' +
       '<div class="hint">ในบัญชี <b>' + money(b.bank) + '</b> · เงินสดที่ครูถือ <b>' + money(b.cash) + '</b> · รวม <b>' + money(b.total) + '</b></div>' +
       '<h2 style="margin-top:14px">สมุดรายคน</h2>' + (led.length ? '<div class="tw"><table><thead><tr><th>วันที่</th><th class="l">รายการ</th><th>จำนวน</th><th>ในบัญชี</th><th>เงินสด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="sub">ยังไม่มีรายการ</p>') +
+      '<div class="acts"><button class="btn pri" data-action="msg" data-kind="transfer">📨 ข้อความแจ้งโอน</button><button class="btn" data-action="msg" data-kind="summary">📊 ข้อความสรุปยอด</button></div>' +
       '<div class="err" id="dlg-err"></div><div class="acts"><button class="btn" data-action="studentEdit">แก้ไขข้อมูล</button><button class="btn bad" data-action="studentDelete">ลบนักเรียน</button><button class="btn" data-action="closeDlg">ปิด</button></div>');
+  }
+  function msgDialog(no, kind) {
+    const s = sBy(no); if (!s) return;
+    view.studentNo = no;
+    const r = P.buildMessage(state, no, kind, P.todayStr());
+    const title = (kind === 'transfer' ? 'ข้อความแจ้งโอนเงิน' : 'ข้อความสรุปยอด') + ' · ' + h(nameOf(s));
+    if (!r.ok) { openDlg('<h3>' + title + '</h3><p class="err">' + h(r.error) + '</p><div class="acts"><button class="btn pri" data-action="goSettings">ไปตั้งค่า</button><button class="btn" data-action="student" data-no="' + h(no) + '">กลับ</button></div>'); return; }
+    openDlg('<h3>' + title + '</h3><p class="sub">ตรวจและแก้ข้อความได้ก่อนคัดลอก (ข้อความใน [ ] ต้องแก้เอง) แล้วไปวางใน LINE</p>' + (r.warn ? '<p class="warn">⚠ ' + h(r.warn) + '</p>' : '') + '<textarea class="msg-ta" id="m-text">' + h(r.text) + '</textarea><div class="err" id="dlg-err"></div>' +
+      '<div class="acts"><button class="btn pri" data-action="msgCopy">คัดลอกข้อความ</button><button class="btn" data-action="student" data-no="' + h(no) + '">กลับ</button></div>');
+  }
+  function copyMsg() {
+    const ta = $('m-text'), txt = ta.value;
+    const legacy = () => { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); if (!document.execCommand('copy')) throw new Error('copy'); };
+    const p = navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(txt) : Promise.reject(new Error('no clipboard'));
+    p.catch(() => legacy()).then(() => toast('คัดลอกแล้ว ไปวางใน LINE ได้เลย'), () => toast('คัดลอกอัตโนมัติไม่ได้ กดค้างที่ข้อความ เลือกทั้งหมด แล้วเลือกคัดลอก'));
   }
   function rosterDialog() {
     const rows = view.rosterRows;
@@ -620,6 +730,7 @@ tfoot td{font-weight:700;background:#fafafc}
   // ---------- เหตุการณ์ ----------
   function act(a, el) {
     switch (a) {
+      case 'theme': themeMode = { auto: 'dark', dark: 'light', light: 'auto' }[themeMode]; try { localStorage.setItem(KEY_THEME, themeMode); } catch (e) { /* ignore */ } applyTheme(); toast('โหมดหน้าจอ: ' + THEME_TH[themeMode]); break;
       case 'tab': view.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
       case 'closeDlg': closeDlg(); break;
       case 'toggleIssues': view.allIssues = !view.allIssues; render(); break;
@@ -652,6 +763,20 @@ tfoot td{font-weight:700;background:#fafafc}
         mutate(() => { n = P.applyRoster(state, view.rosterRows); });
         view.rosterText = ''; view.rosterRows = null; closeDlg(); toast('นำเข้า ' + n + ' คนแล้ว'); break;
       }
+      case 'msg': msgDialog(view.studentNo, el.dataset.kind); break;
+      case 'msgCopy': copyMsg(); break;
+      case 'goSettings': closeDlg(); view.tab = 'settings'; render(); window.scrollTo(0, 0); break;
+      case 'saveSchool':
+        mutate(() => { state.settings.school = { bank: $('s-bank').value.trim(), no: $('s-accno').value.trim(), name: $('s-accname').value.trim() }; });
+        toast('บันทึกบัญชีกลางแล้ว'); break;
+      case 'saveMsg': {
+        const norm = (v, k) => (v.trim() === '' || v.trim() === P.MSG_DEFAULT[k].trim() ? '' : v);
+        mutate(() => { state.settings.msg = { transfer: norm($('s-msg-transfer').value, 'transfer'), summary: norm($('s-msg-summary').value, 'summary') }; });
+        toast('บันทึกข้อความแล้ว'); break;
+      }
+      case 'resetMsg':
+        if (confirm('คืนข้อความเป็นค่าเริ่มต้น? (ข้อความที่แก้ไว้จะหาย)')) { mutate(() => { state.settings.msg = { transfer: '', summary: '' }; }); toast('คืนค่าเริ่มต้นแล้ว'); }
+        break;
       case 'saveSettings': {
         const w = $('s-weekly').value.trim() === '' ? 0 : P.parseMoney($('s-weekly').value);
         if (w == null) { $('set-err').textContent = 'จำนวนเงินไม่ถูกต้อง'; break; }
